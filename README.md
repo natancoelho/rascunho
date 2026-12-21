@@ -7,10 +7,11 @@ Abre XML e JSON já formatados, com recuo e cores, igual ao Postman. Serve para 
 ## O que faz
 
 - Abas, numeração de linhas e cores para XML, HTML, JSON, JavaScript, CSS e Markdown
-- Formata (Shift+Alt+F) e minifica XML e JSON, e avisa quando o arquivo tem erro
+- Formata (botão «Formatar» na barra de baixo ou Shift+Alt+F) e minifica XML e JSON, sem mexer nos números nem nos textos, e avisa quando o conteúdo tem erro
 - Localizar e substituir, ir para linha e paleta de comandos (Ctrl+Shift+P)
-- Menu Arquivo com Salvar, Salvar como, Salvar tudo, Recentes e Imprimir
-- Pasta lateral para navegar pelos arquivos, com botão direito para salvar, mostrar na pasta ou mandar para a Lixeira
+- Barra de cima só com o menu «Arquivo» (Abrir, Salvar, Salvar como, Salvar tudo, Renomear, Formatar, Recentes e Imprimir)
+- Lista lateral com as abas abertas; dê dois cliques na aba (ou F2) para renomear o título
+- O texto quebra na largura da janela e se reorganiza quando ela muda de tamanho
 - 6 temas, cor do texto e cores da sintaxe ajustáveis
 - Pode ser o app padrão para .txt, .xml, .json, .log e outros
 - Avisa quando sai versão nova e se atualiza com um clique
@@ -31,6 +32,7 @@ Para abrir arquivos sempre no Rascunho, clique com o botão direito no arquivo e
 | Abrir | Ctrl+O |
 | Salvar / Salvar como | Ctrl+S / Ctrl+Shift+S |
 | Formatar | Shift+Alt+F |
+| Renomear título | F2 |
 | Localizar / Substituir | Ctrl+F / Ctrl+H |
 | Comandos | Ctrl+Shift+P |
-| Mostrar arquivos | Ctrl+B |
+| Mostrar ou esconder as abas | Ctrl+B |
