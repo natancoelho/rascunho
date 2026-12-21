@@ -36,3 +36,13 @@ Para abrir arquivos sempre no Rascunho, clique com o botão direito no arquivo e
 | Localizar / Substituir | Ctrl+F / Ctrl+H |
 | Comandos | Ctrl+Shift+P |
 | Mostrar ou esconder as abas | Ctrl+B |
+
+## Gerar uma versão nova
+
+O código do app está neste repositório: `main.js`, `preload.js` e a página em `app/index.html`.
+
+1. Aumente o `version` no `package.json` (ex.: 1.2.5).
+2. Faça o commit e crie a tag com o mesmo número: `git tag v1.2.5 && git push origin main v1.2.5`.
+3. O GitHub Actions (`.github/workflows/release.yml`) monta o instalador `Rascunho-Setup-x.x.x.exe` e publica em Releases. O app instalado avisa e se atualiza com um clique.
+
+No PC, `npm install` e `npm run dist` geram o instalador na pasta `dist/` sem publicar.

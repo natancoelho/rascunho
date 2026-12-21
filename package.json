@@ -1,0 +1,27 @@
+{
+  "name": "rascunho",
+  "productName": "Rascunho",
+  "version": "1.2.4",
+  "description": "Rascunho",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "publicar": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "productName": "Rascunho",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "win": { "target": ["nsis"], "icon": "app/icon.png" },
+    "nsis": { "artifactName": "Rascunho-Setup-${version}.${ext}" },
+    "publish": { "provider": "github", "owner": "natancoelho", "repo": "rascunho", "releaseType": "release" }
+  }
+}

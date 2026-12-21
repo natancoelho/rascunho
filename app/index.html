@@ -131,6 +131,8 @@ button{cursor:pointer}
 #status #sPos,#status #sFmt,#status #sLang,#status #sEol,#status #sWrap,#status #sTheme,#status .utf{border-left:1px solid var(--l)}
 #sSel,#sWrap,#sTheme,.utf{display:none!important}
 #sMsg{padding-left:24px}
+#status #sUpd{background:var(--a);color:var(--f);font-weight:600;letter-spacing:.04em}
+#status #sUpd:hover{background:var(--a);color:var(--f);opacity:.9}
 .warn{color:#e8a86b}.ok{color:var(--st)}
 
 /* camadas */
@@ -256,6 +258,7 @@ button{cursor:pointer}
   </div>
 
   <footer id="status">
+    <button id="sUpd" hidden></button>
     <span id="sMsg"></span>
     <span class="sp"></span>
     <span id="sSel"></span>
@@ -1076,6 +1079,13 @@ function drawIcon(){
       tabs.forEach(t=>{if(t.path)t.file=1});
       // versão Electron: arquivos abertos pelo Windows ("Abrir com")
       d.onOpenFile?.(p=>readPath(p));
+      if(d.update){
+        const chk=async()=>{const u=await d.update.check().catch(()=>null);const b=$("sUpd");b.hidden=!u;if(u){b.textContent=`Nova versão ${u.version} · Atualizar`;b.onclick=()=>{
+          const dirty=tabs.filter(x=>(x.id==cur?ta.value:x.text)!==x.saved).length;
+          ask({title:`Atualizar para a versão ${u.version}?`,text:(dirty?`${dirty} aba${dirty>1?"s têm":" tem"} alterações não salvas. Salve antes, ou elas se perdem. `:"")+`O Rascunho baixa a versão nova, fecha, instala e abre de novo sozinho.`,btns:[["Agora não"],["Atualizar",async()=>{toast("Baixando a atualização…");if(!await d.update.install(u.file))toast("Não consegui baixar a atualização. Tente de novo mais tarde.",1)},1]]});
+        };if(!chk.told){chk.told=1;toast(`Nova versão ${u.version} disponível. Clique no aviso lá embaixo para atualizar.`)}}};
+        chk();setInterval(chk,30*60*1000);addEventListener("focus",()=>chk());
+      }
     }else if(d?.install){
       const st=await d.install.state().catch(()=>"unavailable");
       const b=$("install");
