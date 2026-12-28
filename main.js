@@ -17,7 +17,7 @@ else {
     pending.push(...fileArgs(process.argv));
     win = new BrowserWindow({
       width: 1280, height: 820, minWidth: 640, minHeight: 420,
-      backgroundColor: "#121316", title: "Rascunho", autoHideMenuBar: true,
+      backgroundColor: "#14161a", title: "Rascunho", autoHideMenuBar: true,
       icon: path.join(__dirname, "app", "icon.png"),
       webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true }
     });
