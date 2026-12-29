@@ -12,6 +12,7 @@ Abre XML e JSON já formatados, com recuo e cores, igual ao Postman. Serve para 
 - Barra de cima só com o menu «Arquivo» (Abrir, Salvar, Salvar como, Salvar tudo, Renomear, Formatar, Recentes e Imprimir)
 - Lista lateral com as abas abertas; dê dois cliques na aba (ou F2) para renomear o título
 - O texto quebra na largura da janela e se reorganiza quando ela muda de tamanho
+- Barra de categorias (Ctrl+B): cadernos, status e etiquetas. Arraste uma nota ou aba para a categoria, ou use o botão direito. Nota organizada fica guardada no Rascunho mesmo sem virar arquivo
 - Marca-texto em 5 cores: selecione um trecho e escolha a cor, ou ligue a caneta no botão «Marca-texto». As marcações ficam guardadas no Rascunho, não dentro do arquivo
 - 6 temas, cor do texto e cores da sintaxe ajustáveis
 - Pode ser o app padrão para .txt, .xml, .json, .log e outros
@@ -43,8 +44,8 @@ Para abrir arquivos sempre no Rascunho, clique com o botão direito no arquivo e
 
 O código do app está neste repositório: `main.js`, `preload.js` e a página em `app/index.html`.
 
-1. Aumente o `version` no `package.json` (ex.: 1.2.7).
-2. Faça o commit e crie a tag com o mesmo número: `git tag v1.2.7 && git push origin main v1.2.7`.
+1. Aumente o `version` no `package.json` (ex.: 1.2.8).
+2. Faça o commit e crie a tag com o mesmo número: `git tag v1.2.8 && git push origin main v1.2.8`.
 3. O GitHub Actions (`.github/workflows/release.yml`) monta o instalador `Rascunho-Setup-x.x.x.exe` e publica em Releases. O app instalado avisa e se atualiza com um clique.
 
 No PC, `npm install` e `npm run dist` geram o instalador na pasta `dist/` sem publicar.
