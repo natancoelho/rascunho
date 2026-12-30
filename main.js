@@ -1,9 +1,27 @@
-const { app, BrowserWindow, ipcMain, nativeImage, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, nativeImage, nativeTheme, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs/promises");
 
 let win = null;
 const pending = [];
+
+// Sem a barra de título do Windows: os botões da janela ficam no topo do app, na cor do tema.
+// A última cor fica guardada para a janela já abrir certa, sem piscar.
+const TOPO = 55;
+const arqCores = () => path.join(app.getPath("userData"), "janela.json");
+const coresOk = c => c && [c.fundo, c.botoes].every(x => /^#[0-9a-f]{6}$/i.test(x));
+const barra = c => ({ color: c.fundo, symbolColor: c.botoes, height: TOPO });
+async function lerCores() {
+  try { const c = JSON.parse(await fs.readFile(arqCores(), "utf8")); if (coresOk(c)) return c; } catch {}
+  return { fundo: "#14161a", botoes: "#f1f2f4", escuro: true };
+}
+ipcMain.handle("cores", async (_e, c) => {
+  if (!win || !coresOk(c)) return;
+  nativeTheme.themeSource = c.escuro ? "dark" : "light";
+  win.setBackgroundColor(c.fundo);
+  win.setTitleBarOverlay(barra(c));
+  await fs.writeFile(arqCores(), JSON.stringify({ fundo: c.fundo, botoes: c.botoes, escuro: !!c.escuro })).catch(() => {});
+});
 const fileArgs = argv => argv.slice(app.isPackaged ? 1 : 2).filter(a => !a.startsWith("-") && a !== ".");
 
 // uma janela só: abrir outro arquivo manda para a janela que já está aberta
@@ -13,11 +31,14 @@ else {
     for (const f of fileArgs(argv)) send(f);
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    const cores = await lerCores();
+    nativeTheme.themeSource = cores.escuro ? "dark" : "light";
     pending.push(...fileArgs(process.argv));
     win = new BrowserWindow({
       width: 1280, height: 820, minWidth: 640, minHeight: 420,
-      backgroundColor: "#14161a", title: "Rascunho", autoHideMenuBar: true,
+      backgroundColor: cores.fundo, title: "Rascunho", autoHideMenuBar: true,
+      titleBarStyle: "hidden", titleBarOverlay: barra(cores),
       icon: path.join(__dirname, "app", "icon.png"),
       webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true }
     });

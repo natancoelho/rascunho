@@ -1,7 +1,7 @@
 {
   "name": "rascunho",
   "productName": "Rascunho",
-  "version": "1.2.9",
+  "version": "1.2.10",
   "description": "Rascunho",
   "main": "main.js",
   "scripts": {

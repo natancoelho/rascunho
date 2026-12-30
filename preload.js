@@ -13,7 +13,7 @@ const desktop = {
   os: { platform: async () => process.platform },
   dialog: { open: dir => ipcRenderer.invoke("dialog-open", dir), save: def => ipcRenderer.invoke("dialog-save", def) },
   shell: { trashItem: p => ipcRenderer.invoke("trash", p), showItemInFolder: p => ipcRenderer.invoke("show-in-folder", p) },
-  window: { print: () => ipcRenderer.invoke("print") },
+  window: { print: () => ipcRenderer.invoke("print"), cores: c => ipcRenderer.invoke("cores", c) },
   update: { check: () => ipcRenderer.invoke("update-check"), install: f => ipcRenderer.invoke("update-install", f) },
   app: { dock: { setIcon: url => ipcRenderer.invoke("icon", url) } },
   onOpenFile: fn => { handler = fn; queue.splice(0).forEach(fn); ipcRenderer.invoke("ready").then(l => l.forEach(fn)); }

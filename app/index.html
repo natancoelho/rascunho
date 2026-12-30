@@ -373,6 +373,14 @@ h4+.opt{border-radius:var(--r) var(--r) 0 0}.opt:last-child{border-radius:0 0 va
 #sMt{gap:7px}#sMt:empty{display:none}
 @media(max-width:760px){#mtBtn span,#mtLimpar{display:none}#mtTools .cor{width:28px}}
 
+/* ===== topo como barra da janela (app instalado) ===== */
+.jan #top{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 12px)}
+.jan #spc{align-self:stretch;app-region:drag}
+/* a janela de pergunta fica abaixo do topo, para os botões da janela continuarem certos */
+.jan .veil{top:56px}
+.jan:has(.veil.on) #top>*{pointer-events:none;opacity:.45}
+@media print{.jan #top{padding-right:0}}
+
 /* ===== animações ===== */
 .vooN{position:fixed;z-index:35;pointer-events:none;display:flex;align-items:center;padding:0 12px;border-radius:var(--r);background:var(--f);border:1px solid var(--a);box-shadow:0 10px 26px rgba(10,16,28,.3);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden}
 .salvou{position:absolute!important;left:10px;right:10px;bottom:2px;height:2px;border-radius:2px;background:light-dark(#1a8a58,#5fd3a0);transform-origin:0 50%}
@@ -540,8 +548,15 @@ function applyTheme(){
   $("mid").classList.toggle("noside",!S.side);
   $("tgSide").classList.toggle("on",S.side);
   store.set("vidro.set",S);
-  renderSettings();
+  renderSettings();janela();
   requestAnimationFrame(()=>{fit();render()});
+}
+// passa a cor do topo para a barra da janela
+function hex(c){const x=Object.assign(document.createElement("canvas"),{width:1,height:1}).getContext("2d",{willReadFrequently:true});x.fillStyle=c;x.fillRect(0,0,1,1);const d=x.getImageData(0,0,1,1).data;return d[3]<255?null:"#"+[d[0],d[1],d[2]].map(n=>n.toString(16).padStart(2,"0")).join("")}
+function janela(){
+  if(!desk?.window?.cores)return;
+  let e=$("top"),fundo=null;while(e&&!(fundo=hex(getComputedStyle(e).backgroundColor)))e=e.parentElement;
+  if(fundo)desk.window.cores({fundo,botoes:hex(THEMES[S.theme].t),escuro:!!THEMES[S.theme].dark}).catch(()=>{});
 }
 function hexA(h,a){h=h.replace("#","");if(h.length==3)h=h.replace(/./g,"$&$&");const n=parseInt(h,16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
 
@@ -1647,6 +1662,7 @@ function drawIcon(){
     const d=await window.claude?.use?.("desktop");
     if(d?.fs){
       desk=d;isWin=(await d.os.platform().catch(()=>"win32"))=="win32";
+      if(d.window?.cores){document.documentElement.classList.add("jan");janela()}
       d.app.dock.setIcon(drawIcon()).catch(()=>{});
       clearMsg();$("sMsg").innerHTML=`<span class="ok">App instalado: salva direto no disco</span>`;
       tabs.forEach(t=>{if(t.path)t.file=1});
