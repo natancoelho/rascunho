@@ -1,7 +1,7 @@
 {
   "name": "rascunho",
   "productName": "Rascunho",
-  "version": "1.2.6",
+  "version": "1.2.13",
   "description": "Rascunho",
   "main": "main.js",
   "scripts": {
@@ -18,9 +18,10 @@
   },
   "build": {
     "productName": "Rascunho",
+    "electronLanguages": ["pt-BR", "en-US"],
     "directories": { "output": "dist" },
     "files": ["main.js", "preload.js", "app/**/*", "package.json"],
-    "win": { "target": ["nsis"], "icon": "app/icon.png" },
+    "win": { "target": ["nsis"], "icon": "app/icon.ico" },
     "nsis": { "artifactName": "Rascunho-Setup-${version}.${ext}" },
     "publish": { "provider": "github", "owner": "natancoelho", "repo": "rascunho", "releaseType": "release" }
   }

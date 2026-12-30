@@ -1,9 +1,27 @@
-const { app, BrowserWindow, ipcMain, nativeImage, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, nativeTheme, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs/promises");
 
 let win = null;
 const pending = [];
+
+// Sem a barra de título do Windows: os botões da janela ficam no topo do app, na cor do tema.
+// A última cor fica guardada para a janela já abrir certa, sem piscar.
+const TOPO = 55;
+const arqCores = () => path.join(app.getPath("userData"), "janela.json");
+const coresOk = c => c && [c.fundo, c.botoes].every(x => /^#[0-9a-f]{6}$/i.test(x));
+const barra = c => ({ color: c.fundo, symbolColor: c.botoes, height: TOPO });
+async function lerCores() {
+  try { const c = JSON.parse(await fs.readFile(arqCores(), "utf8")); if (coresOk(c)) return c; } catch {}
+  return { fundo: "#14161a", botoes: "#f1f2f4", escuro: true };
+}
+ipcMain.handle("cores", async (_e, c) => {
+  if (!win || !coresOk(c)) return;
+  nativeTheme.themeSource = c.escuro ? "dark" : "light";
+  win.setBackgroundColor(c.fundo);
+  win.setTitleBarOverlay(barra(c));
+  await fs.writeFile(arqCores(), JSON.stringify({ fundo: c.fundo, botoes: c.botoes, escuro: !!c.escuro })).catch(() => {});
+});
 const fileArgs = argv => argv.slice(app.isPackaged ? 1 : 2).filter(a => !a.startsWith("-") && a !== ".");
 
 // uma janela só: abrir outro arquivo manda para a janela que já está aberta
@@ -13,12 +31,15 @@ else {
     for (const f of fileArgs(argv)) send(f);
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
   });
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    const cores = await lerCores();
+    nativeTheme.themeSource = cores.escuro ? "dark" : "light";
     pending.push(...fileArgs(process.argv));
     win = new BrowserWindow({
       width: 1280, height: 820, minWidth: 640, minHeight: 420,
-      backgroundColor: "#14161a", title: "Rascunho", autoHideMenuBar: true,
-      icon: path.join(__dirname, "app", "icon.png"),
+      backgroundColor: cores.fundo, title: "Rascunho", autoHideMenuBar: true,
+      titleBarStyle: "hidden", titleBarOverlay: barra(cores),
+      icon: path.join(__dirname, "app", process.platform === "win32" ? "icon.ico" : "icon.png"),
       webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true }
     });
     win.loadFile(path.join(__dirname, "app", "index.html"));
@@ -36,7 +57,6 @@ ipcMain.handle("fs", async (_e, op, ...a) => {
     case "exists": return fs.access(a[0]).then(() => true, () => false);
   }
 });
-ipcMain.handle("icon", (_e, url) => { win?.setIcon(nativeImage.createFromDataURL(url)); return { written: true }; });
 
 const TEXT_EXT = ["txt", "md", "markdown", "log", "ini", "cfg", "conf", "env", "xml", "xsd", "xsl", "xslt", "wsdl", "config", "csproj", "json", "jsonc", "har", "csv", "tsv", "sql", "yml", "yaml", "toml", "css", "scss", "html", "htm", "js", "mjs", "ts", "tsx", "jsx", "ps1", "bat", "cmd", "sh", "py", "rb", "go", "java", "cs", "c", "cpp", "h", "php", "svg", "rtf", "nfo", "srt", "properties", "gitignore"];
 const FILTERS = [{ name: "Arquivos de texto", extensions: TEXT_EXT }, { name: "Markdown (*.md)", extensions: ["md", "markdown"] }, { name: "Texto (*.txt)", extensions: ["txt"] }, { name: "XML", extensions: ["xml", "xsd", "xsl", "wsdl", "config"] }, { name: "JSON", extensions: ["json", "jsonc", "har"] }, { name: "Todos os arquivos (*.*)", extensions: ["*"] }];
