@@ -1188,34 +1188,31 @@ function linhaNotas(l,niv){
 }
 // aba aberta que ainda não está em nenhuma categoria
 const linhaSolta=(t,niv)=>`<button class="nota${t.id2==cur?" on":""}" data-id="${t.id2}" draggable="true" style="padding-left:${28+niv*14}px" title="${escA(t.path||t.nome)}"><span class="dot" style="background:${COLORS[t.lang]}"></span><span class="nm">${esc(t.nome)}${t.sujo?" ●":""}</span><span class="x" data-x="${t.id2}" title="Fechar">✕</span></button>`;
-// onde a nota aberta aparece quando está tudo recolhido: no caderno; sem ele, no status; sem ele, na etiqueta
-const casaDe=n=>!n?null:n.cad?"cad:"+n.cad:n.st?"st:"+n.st:n.tags[0]?"tag:"+n.tags[0]:null;
 const dentroDe=(id,alvo)=>{for(let c=B.cads.find(x=>x.id==alvo);c;c=B.cads.find(x=>x.id==c.pai))if(c.id==id)return true;return false};
-function abertaEm(k){
-  const n=notaDe(tab()),casa=casaDe(n);if(!casa)return[];
-  return casa==k||k.startsWith("cad:")&&n.cad&&dentroDe(k.slice(4),n.cad)?[n]:[];
+// recolher um caderno fecha a nota aberta dele. O texto já fica guardado; arquivo com mudança pergunta antes
+function fecharDoCaderno(id){
+  const t=tab(),n=notaDe(t);if(!n?.cad||!dentroDe(id,n.cad))return;
+  if(sujo(t))closeTab(t.id);else show(null);
 }
 function linhaCat(tipo,id,nome,icone,notas,niv,cor="",dentro=""){
   const k=tipo+":"+id,ab=!!B.ab[k];
-  return `<button class="cat ${cor}" data-cat="${k}" aria-expanded="${ab}" style="padding-left:${8+niv*14}px">${I_SETA}${icone}<span class="nm" title="${escA(nome)}">${esc(nome)}</span><span class="q">${notas.length||""}</span></button>`+(ab?dentro+(notas.length||!dentro?linhaNotas(notas,niv+1):""):recolhida(k,notas,niv));
+  return `<button class="cat ${cor}" data-cat="${k}" aria-expanded="${ab}" style="padding-left:${8+niv*14}px">${I_SETA}${icone}<span class="nm" title="${escA(nome)}">${esc(nome)}</span><span class="q">${notas.length||""}</span></button>`+(ab?dentro+(notas.length||!dentro?linhaNotas(notas,niv+1):""):"");
 }
-// recolhida, a categoria ainda mostra a nota que está aberta
-const recolhida=(k,notas,niv)=>{const l=k=="sem:"?notas.filter(n=>n.id==null?n.id2==cur:n.id==tab()?.nid):abertaEm(k);return l.length?linhaNotas(l,niv+1):""};
+
+
 function secao(k,nome,mais,titulo){
   return `<div class="sec"><button class="secT" data-sec="${k}" aria-expanded="${!!B.ab[k]}">${I_SETA}${nome}</button>${mais?`<button class="secM" data-mais="${k}" title="${titulo}" aria-label="${titulo}">${I_MAIS}</button>`:""}</div>`;
 }
 const linhaCad=(c,niv)=>linhaCat("cad",c.id,c.nome,I_CAD,B.notas.filter(n=>n.cad==c.id),niv,"",filhos(c.id).map(f=>linhaCad(f,niv+1)).join(""));
 function desenharCats(){
-  const ab=B.ab,casa=casaDe(notaDe(tab()));
+  const ab=B.ab;
   // sem categoria: notas guardadas que ficaram sem nenhuma e o que está aberto fora da barra
   const soltas=[...B.notas.filter(n=>!n.cad&&!n.st&&!n.tags.length),...tabs.filter(t=>!notaDe(t)).map(t=>({nome:t.name,path:t.path,lang:t.lang,id2:t.id,sujo:sujo(t)}))];
   if(ab["sem:"]==null)ab["sem:"]=1;
-  // seção recolhida também mostra a nota aberta
-  const so=tipo=>casa?.startsWith(tipo+":")?linhaNotas([notaDe(tab())],0):"";
-  $("cats").innerHTML=secao("cads","Cadernos",1,"Novo caderno")+(ab.cads?filhos(null).map(c=>linhaCad(c,0)).join("")||'<div class="vazio" style="padding-left:12px">Crie um caderno no + e arraste as notas para ele.</div>':so("cad"))
+  $("cats").innerHTML=secao("cads","Cadernos",1,"Novo caderno")+(ab.cads?filhos(null).map(c=>linhaCad(c,0)).join("")||'<div class="vazio" style="padding-left:12px">Crie um caderno no + e arraste as notas para ele.</div>':"")
     +(soltas.length?linhaCat("sem","","Sem categoria",I_NOTAS,soltas,0):"")
-    +secao("status","Status")+(ab.status?STATUS.map(([id,nome,cor,p])=>linhaCat("st",id,nome,svg(p),B.notas.filter(n=>n.st==id),0,cor)).join(""):so("st"))
-    +secao("tags","Etiquetas",1,"Nova etiqueta")+(ab.tags?porNome(B.tags).map(g=>linhaCat("tag",g.id,g.nome,'<span class="bola"></span>',B.notas.filter(n=>n.tags.includes(g.id)),0,g.cor)).join("")||'<div class="vazio" style="padding-left:12px">Crie uma etiqueta no +.</div>':so("tag"));
+    +secao("status","Status")+(ab.status?STATUS.map(([id,nome,cor,p])=>linhaCat("st",id,nome,svg(p),B.notas.filter(n=>n.st==id),0,cor)).join(""):"")
+    +secao("tags","Etiquetas",1,"Nova etiqueta")+(ab.tags?porNome(B.tags).map(g=>linhaCat("tag",g.id,g.nome,'<span class="bola"></span>',B.notas.filter(n=>n.tags.includes(g.id)),0,g.cor)).join("")||'<div class="vazio" style="padding-left:12px">Crie uma etiqueta no +.</div>':"");
 }
 const limpo=v=>String(v).replace(/\s+/g," ").trim().slice(0,60);
 function novoCaderno(pai,depois){
@@ -1270,6 +1267,7 @@ $("lat").addEventListener("click",e=>{
   if(d.nota)return abrirOuRenomear(d.nota,tab()?.nid==d.nota,()=>abrirNota(B.notas.find(n=>n.id==d.nota)));
   if(d.mais)return d.mais=="cads"?novoCaderno():novaTag();
   const k=d.cat??d.sec;B.ab[k]=B.ab[k]?0:1;guardarB();desenharCats();
+  if(d.cat?.startsWith("cad:")&&!B.ab[k])fecharDoCaderno(k.slice(4));
   $("lat").querySelector(d.cat!=null?`[data-cat="${k}"]`:`[data-sec="${k}"]`)?.focus({preventScroll:true});
 });
 // arrastar nota ou aba para uma categoria
@@ -1627,16 +1625,8 @@ toast=function(m,b){toast0(m,b);if(vale()){const t=$("toast");mexe(t,[{opacity:0
 document.addEventListener("pointerdown",e=>foco=[e.clientX,e.clientY],true);
 
 
-if(!tabs.length)setTimeout(()=>run("sample"),0);
+if(!tabs.length&&!B.notas.length)setTimeout(()=>run("sample"),0);
 
-function drawIcon(){
-  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
-  x.fillStyle="#121316";x.fillRect(0,0,256,256);
-  x.strokeStyle="#2b2d32";x.lineWidth=8;x.strokeRect(4,4,248,248);
-  x.strokeStyle="#f2f1ee";x.lineWidth=18;x.lineCap="square";x.lineJoin="miter";
-  x.beginPath();x.moveTo(104,80);x.lineTo(60,128);x.lineTo(104,176);x.moveTo(152,80);x.lineTo(196,128);x.lineTo(152,176);x.stroke();
-  return c.toDataURL("image/png");
-}
 
 (async()=>{
   try{
@@ -1644,7 +1634,6 @@ function drawIcon(){
     if(d?.fs){
       desk=d;isWin=(await d.os.platform().catch(()=>"win32"))=="win32";
       if(d.window?.cores){document.documentElement.classList.add("jan");janela()}
-      d.app.dock.setIcon(drawIcon()).catch(()=>{});
       clearMsg();$("sMsg").innerHTML=`<span class="ok">App instalado: salva direto no disco</span>`;
       tabs.forEach(t=>{if(t.path)t.file=1});
       // versão Electron: arquivos abertos pelo Windows ("Abrir com")

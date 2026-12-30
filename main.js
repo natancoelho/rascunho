@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, nativeImage, nativeTheme, dialog, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, nativeTheme, dialog, shell } = require("electron");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -39,7 +39,7 @@ else {
       width: 1280, height: 820, minWidth: 640, minHeight: 420,
       backgroundColor: cores.fundo, title: "Rascunho", autoHideMenuBar: true,
       titleBarStyle: "hidden", titleBarOverlay: barra(cores),
-      icon: path.join(__dirname, "app", "icon.png"),
+      icon: path.join(__dirname, "app", process.platform === "win32" ? "icon.ico" : "icon.png"),
       webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true }
     });
     win.loadFile(path.join(__dirname, "app", "index.html"));
@@ -57,7 +57,6 @@ ipcMain.handle("fs", async (_e, op, ...a) => {
     case "exists": return fs.access(a[0]).then(() => true, () => false);
   }
 });
-ipcMain.handle("icon", (_e, url) => { win?.setIcon(nativeImage.createFromDataURL(url)); return { written: true }; });
 
 const TEXT_EXT = ["txt", "md", "markdown", "log", "ini", "cfg", "conf", "env", "xml", "xsd", "xsl", "xslt", "wsdl", "config", "csproj", "json", "jsonc", "har", "csv", "tsv", "sql", "yml", "yaml", "toml", "css", "scss", "html", "htm", "js", "mjs", "ts", "tsx", "jsx", "ps1", "bat", "cmd", "sh", "py", "rb", "go", "java", "cs", "c", "cpp", "h", "php", "svg", "rtf", "nfo", "srt", "properties", "gitignore"];
 const FILTERS = [{ name: "Arquivos de texto", extensions: TEXT_EXT }, { name: "Markdown (*.md)", extensions: ["md", "markdown"] }, { name: "Texto (*.txt)", extensions: ["txt"] }, { name: "XML", extensions: ["xml", "xsd", "xsl", "wsdl", "config"] }, { name: "JSON", extensions: ["json", "jsonc", "har"] }, { name: "Todos os arquivos (*.*)", extensions: ["*"] }];
